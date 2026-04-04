@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StillMusic" />
+  <meta name="theme-color" content="#0d0d14" />
+  <meta name="description" content="StillMusic - музыкальный плеер нового поколения" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23a855f7'/%3E%3Ccircle cx='96' cy='96' r='60' fill='%23fff' opacity='0.2'/%3E%3Cpolygon points='76,64 76,128 128,96' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='45' fill='%23a855f7'/%3E%3Ccircle cx='96' cy='96' r='60' fill='%23fff' opacity='0.2'/%3E%3Cpolygon points='76,64 76,128 128,96' fill='%23fff'/%3E%3C/svg%3E" />
+  <title>StillMusic</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Gogh font via Google Fonts alternative -->
+  <style>
+    @import url('https://fonts.cdnfonts.com/css/gogh');
+  </style>
+</head>
+<body>
+
+<!-- Abstract Canvas Background -->
+<img id="customBgImage" alt="" />
+<canvas id="bgCanvas"></canvas>
+
+<!-- ===================== SIDEBAR ===================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <svg class="logo-icon" viewBox="0 0 40 40" fill="none">
+      <circle cx="20" cy="20" r="18" fill="url(#logoGrad)"/>
+      <path d="M14 13v14l12-7-12-7z" fill="#fff"/>
+      <defs>
+        <linearGradient id="logoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#a855f7"/>
+          <stop offset="100%" stop-color="#7c3aed"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <span class="logo-text">StillMusic</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-section="home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Главная</span>
+    </a>
+    <a href="#" class="nav-item" data-section="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Поиск</span>
+    </a>
+    <a href="#" class="nav-item" data-section="library">
+      <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z" opacity=".3"/><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <span>Медиатека</span>
+    </a>
+    <a href="#" class="nav-item" data-section="liked">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      <span>Мне нравится</span>
+    </a>
+    <a href="#" class="nav-item" data-section="mymusic">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>Моя подборка</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-section-title">ПЛЕЙЛИСТЫ</div>
+  <div class="sidebar-playlists" id="sidebarPlaylists">
+    <!-- Динамически заполняется через JS -->
+  </div>
+
+  <div class="sidebar-bottom">
+    <a href="#" class="nav-item" data-section="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span>Настройки</span>
+    </a>
+  </div>
+</aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ===================== MAIN CONTENT ===================== -->
+<main class="main-content" id="mainContent">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="sidebarToggle" title="Меню">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <button class="icon-btn nav-back" id="navBack">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="icon-btn nav-forward" id="navForward">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="topbar-search" id="topbarSearch">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Поиск треков, исполнителей..." id="searchInput" />
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="sleepTimerBtn" title="Таймер сна">
+        <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+      <div class="user-avatar" id="userAvatar">SM</div>
+    </div>
+  </header>
+
+  <!-- SECTIONS -->
+
+  <!-- HOME SECTION -->
+  <section class="section active" id="section-home">
+    <h1 class="section-title">Добро пожаловать в StillMusic</h1>
+    <p class="section-subtitle">Слушай музыку без ограничений</p>
+
+    <div class="cards-row">
+      <h2 class="row-title">Рекомендуемые</h2>
+      <div class="cards-grid" id="featuredCards"></div>
+    </div>
+
+    <div class="cards-row">
+      <h2 class="row-title">Недавно прослушанные</h2>
+      <div class="cards-grid" id="recentCards"></div>
+    </div>
+
+    <div class="cards-row">
+      <h2 class="row-title">Популярные треки</h2>
+      <div class="track-list" id="popularTracks"></div>
+    </div>
+  </section>
+
+  <!-- SEARCH SECTION -->
+  <section class="section" id="section-search">
+    <h1 class="section-title">Поиск</h1>
+    <div class="mobile-search-bar">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Поиск треков..." id="mobileSearchInput" />
+    </div>
+    <div class="search-results" id="searchResults">
+      <p class="placeholder-text">Начните вводить название трека или исполнителя...</p>
+    </div>
+  </section>
+
+  <!-- LIBRARY SECTION -->
+  <section class="section" id="section-library">
+    <h1 class="section-title">Медиатека</h1>
+    <div class="library-tabs">
+      <button class="tab-btn active" data-tab="playlists">Плейлисты</button>
+      <button class="tab-btn" data-tab="albums">Альбомы</button>
+      <button class="tab-btn" data-tab="artists">Исполнители</button>
+    </div>
+    <div class="tab-content active" id="tab-playlists">
+      <div class="playlists-toolbar">
+        <button class="create-playlist-btn" id="createPlaylistBtn" onclick="showCreatePlaylistModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Создать плейлист
+        </button>
+      </div>
+      <div class="cards-grid" id="libraryPlaylists"></div>
+    </div>
+    <div class="tab-content" id="tab-albums">
+      <div class="cards-grid" id="libraryAlbums"></div>
+    </div>
+    <div class="tab-content" id="tab-artists">
+      <div class="cards-grid" id="libraryArtists"></div>
+    </div>
+  </section>
+
+  <!-- LIKED SECTION -->
+  <section class="section" id="section-liked">
+    <div class="liked-header">
+      <div class="liked-cover">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      </div>
+      <div class="liked-info">
+        <span class="liked-label">Плейлист</span>
+        <h1>Мне нравится</h1>
+        <p id="likedCount">0 треков</p>
+      </div>
+    </div>
+    <div class="track-list" id="likedTracks">
+      <p class="placeholder-text">Здесь появятся треки, которые вам понравятся</p>
+    </div>
+  </section>
+
+  <!-- MY MUSIC SECTION -->
+  <section class="section" id="section-mymusic">
+    <h1 class="section-title">Моя подборка</h1>
+    <p class="section-subtitle">Добавляйте свои треки</p>
+    <div class="upload-zone" id="uploadZone">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <p>Перетащите аудиофайлы сюда</p>
+      <span>или</span>
+      <label class="upload-btn">
+        Выбрать файлы
+        <input type="file" id="fileInput" accept="audio/*,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/aac,audio/x-m4a" multiple hidden />
+      </label>
+    </div>
+    <div class="track-list" id="myMusicTracks"></div>
+  </section>
+
+  <!-- SETTINGS SECTION -->
+  <section class="section" id="section-settings">
+    <h1 class="section-title">Настройки</h1>
+
+    <div class="settings-group">
+      <h3>Внешний вид</h3>
+      <div class="setting-item">
+        <label>Пользовательский фон</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label class="upload-btn" style="margin:0;padding:6px 12px;font-size:0.85rem">
+            Загрузить фон
+            <input type="file" id="bgImageInput" accept="image/*" hidden />
+          </label>
+          <button id="resetBgBtn" style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-family:inherit;font-size:0.85rem;cursor:pointer;transition:all var(--transition)">Сбросить</button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <label>Цветовая тема</label>
+        <div class="color-presets">
+          <button class="color-preset active" data-color="purple" style="background: linear-gradient(135deg,#a855f7,#7c3aed)"></button>
+          <button class="color-preset" data-color="blue" style="background: linear-gradient(135deg,#3b82f6,#1d4ed8)"></button>
+          <button class="color-preset" data-color="pink" style="background: linear-gradient(135deg,#ec4899,#be185d)"></button>
+          <button class="color-preset" data-color="green" style="background: linear-gradient(135deg,#22c55e,#15803d)"></button>
+          <button class="color-preset" data-color="orange" style="background: linear-gradient(135deg,#f97316,#c2410c)"></button>
+        </div>
+      </div>
+      <div class="setting-item">
+        <label>Размер шрифта</label>
+        <div class="setting-control">
+          <input type="range" id="fontSizeRange" min="12" max="20" value="15" />
+          <span id="fontSizeVal">15px</span>
+        </div>
+      </div>
+      <div class="setting-item">
+        <label>Компактный режим</label>
+        <label class="toggle-switch">
+          <input type="checkbox" id="compactMode" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>Анимированный фон</label>
+        <label class="toggle-switch">
+          <input type="checkbox" id="animBg" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h3>Воспроизведение</h3>
+      <div class="setting-item">
+        <label>Качество звука</label>
+        <select id="audioQuality" class="setting-select">
+          <option value="low">Низкое (96 kbps)</option>
+          <option value="normal" selected>Нормальное (160 kbps)</option>
+          <option value="high">Высокое (320 kbps)</option>
+        </select>
+      </div>
+      <div class="setting-item">
+        <label>Нормализация громкости</label>
+        <label class="toggle-switch">
+          <input type="checkbox" id="normVolume" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <label>Плавный переход</label>
+        <label class="toggle-switch">
+          <input type="checkbox" id="crossfade" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h3>Таймер сна</h3>
+      <div class="setting-item">
+        <label>Остановить через</label>
+        <div class="sleep-presets">
+          <button class="sleep-preset" data-min="5">5 мин</button>
+          <button class="sleep-preset" data-min="10">10 мин</button>
+          <button class="sleep-preset" data-min="15">15 мин</button>
+          <button class="sleep-preset" data-min="30">30 мин</button>
+          <button class="sleep-preset" data-min="45">45 мин</button>
+          <button class="sleep-preset" data-min="60">1 час</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== PLAYER BAR ===================== -->
+<footer class="player-bar" id="playerBar">
+  <div class="player-track-info" id="playerTrackInfo">
+    <div class="player-cover" id="playerCover">
+      <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+    </div>
+    <div class="player-meta">
+      <span class="player-title" id="playerTitle">Выберите трек</span>
+      <span class="player-artist" id="playerArtist">StillMusic</span>
+    </div>
+    <button class="icon-btn like-btn" id="playerLikeBtn" title="Нравится">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+    </button>
+    <button class="icon-btn lyrics-btn" id="playerLyricsBtn" title="Текст песни">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" fill="none"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2" fill="none"/><line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2"/><line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2"/><line x1="10" y1="9" x2="8" y2="9" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </div>
+
+  <div class="player-controls">
+    <div class="control-buttons">
+      <button class="icon-btn ctrl-btn" id="shuffleBtn" title="Перемешать">
+        <svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+      </button>
+      <button class="icon-btn ctrl-btn" id="prevBtn" title="Предыдущий">
+        <svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+      </button>
+      <button class="icon-btn play-pause-btn" id="playPauseBtn" title="Воспроизвести">
+        <svg id="playIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="white" opacity="0.1"/><polygon points="10 8 16 12 10 16 10 8" fill="white"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="10" fill="white" opacity="0.1"/><line x1="10" y1="15" x2="10" y2="9" stroke="white" stroke-width="2"/><line x1="14" y1="15" x2="14" y2="9" stroke="white" stroke-width="2"/></svg>
+      </button>
+      <button class="icon-btn ctrl-btn" id="nextBtn" title="Следующий">
+        <svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+      </button>
+      <button class="icon-btn ctrl-btn" id="repeatBtn" title="Повтор">
+        <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+      </button>
+    </div>
+    <div class="progress-row">
+      <span class="time-label" id="currentTime">0:00</span>
+      <div class="progress-bar-wrap" id="progressWrap">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill"></div>
+          <div class="progress-thumb" id="progressThumb"></div>
+        </div>
+      </div>
+      <span class="time-label" id="totalTime">0:00</span>
+    </div>
+  </div>
+
+  <div class="player-right">
+    <button class="icon-btn" id="expandBtn" title="Развернуть">
+      <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    </button>
+    <div class="volume-control">
+      <button class="icon-btn" id="muteBtn" title="Без звука">
+        <svg id="volIcon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+      </button>
+      <input type="range" id="volumeSlider" min="0" max="100" value="80" class="volume-slider" />
+    </div>
+    <button class="icon-btn" id="eqBtn" title="Эквалайзер">
+      <svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <button class="icon-btn" id="eqBtnMobile" title="Эквалайзер" style="display:none">
+      <svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <button class="icon-btn" id="queueBtn" title="Очередь">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    </button>
+  </div>
+</footer>
+
+<!-- ===================== FULL SCREEN PLAYER ===================== -->
+<div class="fullscreen-player" id="fullscreenPlayer">
+  <button class="fs-close-btn" id="fsCloseBtn">
+    <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <div class="fs-content">
+    <div class="fs-left">
+      <div class="fs-cover" id="fsCover">
+        <svg viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="38" fill="url(#fcGrad)"/><circle cx="40" cy="40" r="12" fill="rgba(255,255,255,0.2)"/><defs><linearGradient id="fcGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient></defs></svg>
+      </div>
+    </div>
+
+    <div class="fs-right">
+      <div class="fs-track-info">
+        <h2 class="fs-title" id="fsTitle">Выберите трек</h2>
+        <p class="fs-artist" id="fsArtist">StillMusic</p>
+      </div>
+
+<!-- Removed duplicate progress section -->
+
+      <div class="fs-controls">
+        <button class="icon-btn ctrl-btn fs-ctrl" id="fsPrevBtn" title="Предыдущий">
+          <svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+        </button>
+        <button class="icon-btn fs-play-btn" id="fsPlayPauseBtn" title="Воспроизвести/Пауза">
+          <svg id="fsPlayIcon" viewBox="0 0 24 24"><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          <svg id="fsPauseIcon" viewBox="0 0 24 24" style="display:none"><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+        </button>
+        <button class="icon-btn ctrl-btn fs-ctrl" id="fsNextBtn" title="Следующий">
+          <svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        </button>
+      </div>
+
+      <div class="fs-extra-controls">
+        <button class="icon-btn fs-like-btn" id="fsLikeBtn" title="Нравится">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          <span>В избранное</span>
+        </button>
+        <button class="icon-btn fs-lyrics-btn" id="fsLyricsBtn" title="Текст песни">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" fill="none"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2" fill="none"/><line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2"/><line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2"/><line x1="10" y1="9" x2="8" y2="9" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Текст</span>
+        </button>
+        <div class="fs-volume">
+          <button class="icon-btn" id="fsMuteBtn">
+            <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+          </button>
+          <input type="range" id="fsVolumeSlider" min="0" max="100" value="80" class="volume-slider fs-vol-slider" />
+        </div>
+      </div>
+
+      <div class="fs-queue">
+        <h3 class="fs-queue-title">Далее в очереди</h3>
+        <div class="fs-queue-list" id="fsQueueList"></div>
+      </div>
+
+      <!-- Lyrics panel (shown when Текст is active) -->
+      <div class="fs-lyrics-panel" id="fsLyricsPanel">
+        <div class="fs-lyrics-panel-title" id="fsLyricsPanelTitle">Выберите трек</div>
+        <div class="fs-lyrics-panel-artist" id="fsLyricsPanelArtist"></div>
+        <div class="fs-lyrics-panel-progress">
+          <span class="time-label" id="fsLyricsCurrentTime">0:00</span>
+          <div class="progress-bar-wrap" id="fsLyricsProgressWrap">
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="fsLyricsProgressFill"></div>
+              <div class="progress-thumb" id="fsLyricsProgressThumb"></div>
+            </div>
+          </div>
+          <span class="time-label" id="fsLyricsTotalTime">0:00</span>
+        </div>
+        <div class="fs-lyrics-panel-text" id="fsLyricsPanelText">
+          <p class="fs-lyrics-placeholder">Текст песни отсутствует</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLEEP TIMER MODAL ===================== -->
+<div class="modal-overlay" id="sleepModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Таймер сна</h3>
+      <button class="modal-close" id="sleepModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Музыка остановится через:</p>
+      <div class="sleep-presets-modal">
+        <button class="sleep-preset" data-min="5">5 мин</button>
+        <button class="sleep-preset" data-min="10">10 мин</button>
+        <button class="sleep-preset" data-min="15">15 мин</button>
+        <button class="sleep-preset" data-min="30">30 мин</button>
+        <button class="sleep-preset" data-min="45">45 мин</button>
+        <button class="sleep-preset" data-min="60">1 час</button>
+      </div>
+      <div class="sleep-custom">
+        <input type="number" id="sleepCustomInput" placeholder="Своё время (мин)" min="1" max="240" />
+        <button id="sleepCustomBtn">Установить</button>
+      </div>
+      <div class="sleep-active" id="sleepActive" style="display:none">
+        <div class="sleep-countdown">
+          <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <span id="sleepCountdown">--:--</span>
+        </div>
+        <button id="sleepCancelBtn" class="cancel-btn">Отменить таймер</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== QUEUE PANEL ===================== -->
+<div class="queue-panel" id="queuePanel">
+  <div class="queue-header">
+    <h3>Очередь воспроизведения</h3>
+    <button class="icon-btn" id="queueClose">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="queue-now">
+    <p class="queue-section-label">Сейчас играет</p>
+    <div id="queueNowPlaying"></div>
+  </div>
+  <div class="queue-next">
+    <p class="queue-section-label">Далее</p>
+    <div id="queueNextTracks"></div>
+  </div>
+</div>
+
+<!-- ===================== EQUALIZER PANEL ===================== -->
+<div class="eq-panel" id="eqPanel">
+  <div class="eq-header">
+    <h3>Эквалайзер</h3>
+    <button class="icon-btn" id="eqClose">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="eq-body">
+    <div class="eq-presets">
+      <button class="eq-preset-btn active" data-preset="flat">Flat</button>
+      <button class="eq-preset-btn" data-preset="pop">Pop</button>
+      <button class="eq-preset-btn" data-preset="rock">Rock</button>
+      <button class="eq-preset-btn" data-preset="jazz">Jazz</button>
+      <button class="eq-preset-btn" data-preset="electronic">Electronic</button>
+    </div>
+    <div class="eq-sliders" id="eqSliders">
+      <!-- Sliders will be generated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ===================== LYRICS PANEL ===================== -->
+<div class="lyrics-panel" id="lyricsPanel">
+  <div class="lyrics-header">
+    <h3>Текст песни</h3>
+    <button class="icon-btn" id="lyricsClose">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="lyrics-body" id="lyricsBody">
+    <div class="lyrics-content" id="lyricsContent">
+      <!-- Lyrics will be shown here -->
+      <p class="placeholder-text">Текст для этого трека отсутствует</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== EDIT TRACK MODAL ===================== -->
+<div class="modal-overlay" id="editTrackModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Редактировать трек</h3>
+      <button class="modal-close" onclick="document.getElementById('editTrackModal').classList.remove('open')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="editTrackTitle">Название</label>
+        <input type="text" id="editTrackTitle" placeholder="Название трека" />
+      </div>
+      <div class="form-group">
+        <label for="editTrackArtist">Исполнитель</label>
+        <input type="text" id="editTrackArtist" placeholder="Исполнитель" />
+      </div>
+      <div class="form-group">
+        <label for="editTrackLyrics">Текст песни</label>
+        <textarea id="editTrackLyrics" rows="8" placeholder="Введите текст песни..." style="width:100%; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:8px; color:white; padding:10px; font-family:inherit; resize:vertical;"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="cancel-btn" onclick="document.getElementById('editTrackModal').classList.remove('open')">Отмена</button>
+        <button class="confirm-btn" id="saveTrackEditBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DELETE TRACK CONFIRM MODAL ===================== -->
+<div class="modal-overlay" id="deleteConfirmModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Удалить трек?</h3>
+      <button class="modal-close" onclick="document.getElementById('deleteConfirmModal').classList.remove('open')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Вы уверены, что хотите удалить трек <strong id="deleteTrackName"></strong>?</p>
+      <p style="color:var(--text-muted);font-size:0.82rem">Действие нельзя будет отменить.</p>
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+        <button class="cancel-btn" onclick="document.getElementById('deleteConfirmModal').classList.remove('open')">Отмена</button>
+        <button class="delete-confirm-btn" onclick="confirmDeleteTrack()">Удалить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CREATE PLAYLIST MODAL ===================== -->
+<div class="modal-overlay" id="createPlaylistModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Новый плейлист</h3>
+      <button class="modal-close" onclick="document.getElementById('createPlaylistModal').classList.remove('open')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Введите название плейлиста:</p>
+      <input type="text" id="newPlaylistName" placeholder="Название плейлиста" class="modal-input" maxlength="50"
+        onkeydown="if(event.key==='Enter')confirmCreatePlaylist()" />
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+        <button class="cancel-btn" onclick="document.getElementById('createPlaylistModal').classList.remove('open')">Отмена</button>
+        <button class="delete-confirm-btn" onclick="confirmCreatePlaylist()">Создать</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DELETE PLAYLIST CONFIRM MODAL ===================== -->
+<div class="modal-overlay" id="playlistDeleteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Удалить плейлист?</h3>
+      <button class="modal-close" onclick="document.getElementById('playlistDeleteModal').classList.remove('open')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Вы уверены, что хотите удалить плейлист <strong id="deletePlaylistName"></strong>?</p>
+      <p style="color:var(--text-muted);font-size:0.82rem">Треки из плейлиста не удаляются, только сам плейлист.</p>
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+        <button class="cancel-btn" onclick="document.getElementById('playlistDeleteModal').classList.remove('open')">Отмена</button>
+        <button class="delete-confirm-btn" onclick="confirmDeletePlaylist()">Удалить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADD TRACKS TO PLAYLIST MODAL ===================== -->
+<div class="modal-overlay" id="addTracksModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h3>Добавить треки</h3>
+      <button class="modal-close" onclick="document.getElementById('addTracksModal').classList.remove('open')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Выберите треки для добавления в плейлист:</p>
+      <div class="add-tracks-list" id="addTracksList"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px">
+        <button class="delete-confirm-btn" onclick="document.getElementById('addTracksModal').classList.remove('open')">Готово</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden audio element -->
+<audio id="audioPlayer" preload="metadata"></audio>
+
+<script src="script.js"></script>
+
+<!-- Service Worker Registration for PWA -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      console.log('Service Worker registered:', reg);
+    }).catch(err => {
+      console.log('Service Worker registration failed:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
